@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ed0083">
+<title>SheRide - Safe Rides</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial;background:#fff5fb;color:#24132e;min-height:100vh}
+header{background:white;padding:17px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0001;position:sticky;top:0;z-index:5}
+.brand{font-size:27px;font-weight:900}
+.brand span{color:#ed0083}
+.small{font-size:12px;color:#777}
+.container{max-width:520px;margin:auto;padding:20px}
+.hero{text-align:center;padding:28px 5px}
+.hero .emoji{font-size:60px}
+.hero h1{font-size:35px;margin:10px}
+.hero h1 span{color:#ed0083}
+.hero p{color:#777;font-size:14px}
+.card{background:white;padding:20px;border-radius:19px;margin:15px 0;box-shadow:0 5px 20px #d9007710}
+.role-row{display:flex;gap:12px}
+.role{flex:1;text-align:center;padding:20px 8px;border:2px solid #f5c5df;border-radius:15px;background:white;cursor:pointer}
+.role.active{border-color:#ed0083;background:#fff0f8}
+.role div{font-size:35px}
+.role h3{margin-top:8px}
+h2{font-size:21px;margin-bottom:12px}
+label{display:block;font-weight:bold;font-size:13px;margin:14px 0 7px}
+input,select{width:100%;padding:14px;border:1px solid #e7c7da;border-radius:10px;font-size:15px;background:white;outline:none}
+button{width:100%;padding:15px;border:0;border-radius:30px;background:#ed0083;color:white;font-weight:bold;font-size:15px;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.5}
+.outline{background:white;color:#ed0083;border:1px solid #ed0083}
+.dark{background:#25152e}
+.hidden{display:none!important}
+.status{text-align:center;color:#d90075;font-size:13px;margin-top:12px;line-height:1.5;overflow-wrap:anywhere}
+.info{font-size:12px;color:#777;line-height:1.6;margin-top:12px}
+.badge{display:inline-block;background:#ffe3f2;color:#d90075;padding:7px 12px;border-radius:20px;font-size:12px}
+.ride{border:1px solid #f2cce0;border-radius:13px;padding:15px;margin-top:12px}
+.ride p{font-size:13px;margin:8px 0;line-height:1.5}
+.terms{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.5;margin-top:15px}
+.terms input{width:18px;height:18px}
+footer{text-align:center;color:#a18b9c;font-size:11px;padding:25px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="brand">👩🏻 She<span>Ride</span></div>
+<div class="small" id="headerText">Safe Ride ❤️</div>
+</header>
+
+<main class="container">
+
+<section id="welcome">
+<div class="hero">
+<div class="emoji">👩🏻‍🦰🚘</div>
+<h1>Welcome to <span>SheRide</span></h1>
+<p>Your Safety, Our Priority ❤️</p>
+</div>
+
+<div class="card">
+<h2>Select Your Account</h2>
+
+<div class="role-row">
+<div class="role active" data-role="Passenger">
+<div>👩🏻</div><h3>Passenger</h3>
+<p class="small">Book a Ride</p>
+</div>
+
+<div class="role" data-role="Driver">
+<div>🚘</div><h3>Driver</h3>
+<p class="small">Drive & Earn</p>
+</div>
+</div>
+
+<button id="registerMode">Create Account</button>
+<button id="loginMode" class="outline">Login</button>
+<p id="welcomeStatus" class="status"></p>
+</div>
+</section>
+
+<section id="authPage" class="hidden">
+<div class="card">
+<h2 id="authTitle">Registration</h2>
+<p class="small" id="authSubtitle"></p>
+
+<label>Full Name</label>
+<input id="fullName" placeholder="Your full name">
+
+<label>Mobile Number</label>
+<input id="mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile number">
+
+<div id="driverDetails" class="hidden">
+<label>Driving Licence Number</label>
+<input id="licence" placeholder="Driving licence number">
+
+<label>Vehicle Type</label>
+<select id="vehicle">
+<option value="">Select Vehicle</option>
+<option>Scooty</option>
+<option>Bike</option>
+<option>Car</option>
+</select>
+
+<label class="terms">
+<input type="checkbox" id="eligible">
+<span>I confirm that I am a woman aged 18 or above, legally eligible to drive and hold a valid driving licence.</span>
+</label>
+</div>
+
+<button id="otpButton">Send OTP</button>
+
+<div id="otpArea" class="hidden">
+<label>Enter OTP</label>
+<input id="otp" inputmode="numeric" maxlength="6" placeholder="6 digit OTP">
+<button id="verifyButton">Verify & Continue</button>
+<button id="resendButton" class="outline">Resend OTP</button>
+</div>
+
+<div id="recaptcha-container"></div>
+<p id="authStatus" class="status"></p>
+<button id="backButton" class="outline">← Back</button>
+</div>
+</section>
+
+<section id="passengerDashboard" class="hidden">
+<div class="hero">
+<h2>Welcome, <span id="passengerName"></span> 👋</h2>
+<p>Where would you like to go?</p>
+</div>
+
+<div class="card">
+<h2>🚘 Book Your Ride</h2>
+<label>Pickup Location</label>
+<input id="pickup" placeholder="Enter pickup location">
+
+<label>Drop Location</label>
+<input id="drop" placeholder="Enter destination">
+
+<label>Ride Date</label>
+<input id="rideDate" type="date">
+
+<label>Ride Time</label>
+<input id="rideTime" type="time">
+
+<button id="bookButton">Find a Ride</button>
+<p id="bookingStatus" class="status"></p>
+</div>
+
+<div class="card">
+<h2>My Ride History</h2>
+<div id="passengerRides"></div>
+<button id="refreshPassenger" class="outline">Refresh</button>
+</div>
+
+<button class="dark" id="passengerLogout">Logout</button>
+</section>
+
+<section id="driverDashboard" class="hidden">
+<div class="hero">
+<h2>Welcome, <span id="driverName"></span> 🚘</h2>
+<span class="badge" id="driverStatus">Verification Pending</span>
+</div>
+
+<div class="card">
+<h2>Available Ride Requests</h2>
+<div id="driverRides"></div>
+<button id="refreshDriver" class="outline">Refresh Requests</button>
+</div>
+
+<button class="dark" id="driverLogout">Logout</button>
+</section>
+
+</main>
+
+<footer>© 2026 SheRide. All Rights Reserved.</footer>
+
+<script type="module">
+
+// FIREBASE IMPORTS
+import { auth, db } from "./firebase-config.js";
+
+import {
+RecaptchaVerifier,
+signInWithPhoneNumber,
+signOut,
+onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+
+import {
+doc,
+getDoc,
+setDoc,
+addDoc,
+collection,
+query,
+where,
+getDocs,
+runTransaction,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+// APP VARIABLES
+let role="Passenger";
+let mode="register";
+let confirmation=null;
+let recaptcha=null;
+let currentUser=null;
+let profile=null;
+
+const $=id=>document.getElementById(id);
+
+function show(id){
+["welcome","authPage","passengerDashboard","driverDashboard"]
+.forEach(x=>$(x).classList.add("hidden"));
+$(id).classList.remove("hidden");
+}
+
+function msg(id,text){
+$(id).innerText=text;
+}
+
+function clearRecaptcha(){
+if(recaptcha){
+recaptcha.clear();
+recaptcha=null;
+}
+}
+
+// ROLE SELECTION
+document.querySelectorAll(".role").forEach(el=>{
+el.onclick=()=>{
+document.querySelectorAll(".role").forEach(x=>x.classList.remove("active"));
+el.classList.add("active");
+role=el.dataset.role;
+};
+});
+
+// OPEN AUTH PAGE
+function openAuth(m){
+mode=m;
+confirmation=null;
+clearRecaptcha();
+
+$("fullName").value="";
+$("mobile").value="";
+$("licence").value="";
+$("vehicle").value="";
+$("eligible").checked=false;
+$("otp").value="";
+
+$("authTitle").innerText=(m==="register"?"Create ":"")+role+" Account";
+$("authSubtitle").innerText=m==="register"?"Complete your registration":"Login using your mobile number";
+
+$("driverDetails").classList.toggle("hidden",role!=="Driver"||m!=="register");
+$("fullName").disabled=m==="login";
+$("otpArea").classList.add("hidden");
+$("otpButton").classList.remove("hidden");
+$("otpButton").disabled=false;
+msg("authStatus","");
+show("authPage");
+}
+
+$("registerMode").onclick=()=>openAuth("register");
+$("loginMode").onclick=()=>openAuth("login");
+
+$("backButton").onclick=()=>{
+clearRecaptcha();
+confirmation=null;
+show("welcome");
+};
+
+// VALIDATION
+function validate(){
+if(mode==="register"&&$("fullName").value.trim().length<2){
+throw new Error("Enter your full name.");
+}
+
+if(role==="Driver"&&mode==="register"){
+if(!$("licence").value.trim()||!$("vehicle").value){
+throw new Error("Enter licence and vehicle details.");
+}
+if(!$("eligible").checked){
+throw new Error("Confirm driver eligibility.");
+}
+}
+
+const p=$("mobile").value.trim();
+
+if(!/^[6-9]\d{9}$/.test(p)){
+throw new Error("Enter valid 10 digit mobile number.");
+}
+
+return "+91"+p;
+}
+
+// SEND OTP
+async function sendOTP(){
+try{
+const phone=validate();
+$("otpButton").disabled=true;
+msg("authStatus","Preparing OTP verification...");
+
+clearRecaptcha();
+
+recaptcha=new RecaptchaVerifier(
+auth,
+"recaptcha-container",
+{size:"normal"}
+);
+
+await recaptcha.render();
+
+confirmation=await signInWithPhoneNumber(auth,phone,recaptcha);
+
+$("otpArea").classList.remove("hidden");
+$("otpButton").classList.add("hidden");
+msg("authStatus","OTP sent successfully. Check your phone.");
+
+}catch(e){
+msg("authStatus",e.message);
+clearRecaptcha();
+}finally{
+$("otpButton").disabled=false;
+}
+}
+
+$("otpButton").onclick=sendOTP;
+
+$("resendButton").onclick=async()=>{
+confirmation=null;
+$("otpArea").classList.add("hidden");
+$("otpButton").classList.remove("hidden");
+await sendOTP();
+};
+
+// VERIFY OTP
+async function verifyOTP(){
+try{
+if(!confirmation)throw new Error("First send OTP.");
+
+const code=$("otp").value.trim();
+if(!/^\d{6}$/.test(code))throw new Error("Enter valid 6 digit OTP.");
+
+$("verifyButton").disabled=true;
+msg("authStatus","Verifying OTP...");
+
+const result=await confirmation.confirm(code);
+currentUser=result.user;
+
+const userRef=doc(db,"users",currentUser.uid);
+const snap=await getDoc(userRef);
+
+if(mode==="register"){
+if(snap.exists()){
+await signOut(auth);
+currentUser=null;
+throw new Error("Account already exists. Please Login.");
+}
+
+const data={
+uid:currentUser.uid,
+name:$("fullName").value.trim(),
+phoneNumber:currentUser.phoneNumber,
+role:role,
+createdAt:serverTimestamp()
+};
+
+if(role==="Driver"){
+data.licenceNumber=$("licence").value.trim();
+data.vehicleType=$("vehicle").value;
+data.driverVerificationStatus="pending";
+}
+
+await setDoc(userRef,data);
+profile=data;
+
+}else{
+if(!snap.exists()){
+await signOut(auth);
+currentUser=null;
+throw new Error("Account not found. Please Register.");
+}
+
+profile=snap.data();
+
+if(profile.role!==role){
+await signOut(auth);
+currentUser=null;
+throw new Error("Wrong account type selected.");
+}
+}
+
+confirmation=null;
+clearRecaptcha();
+openDashboard();
+
+}catch(e){
+msg("authStatus",e.message);
+}finally{
+$("verifyButton").disabled=false;
+}
+}
+
+$("verifyButton").onclick=verifyOTP;
+
+// DASHBOARD
+function openDashboard(){
+if(!profile||!currentUser)return;
+
+if(profile.role==="Passenger"){
+show("passengerDashboard");
+$("passengerName").innerText=profile.name;
+loadPassengerRides();
+}else if(profile.role==="Driver"){
+show("driverDashboard");
+$("driverName").innerText=profile.name;
+$("driverStatus").innerText=
+profile.driverVerificationStatus==="approved"?"Driver Approved":"Verification Pending";
+loadDriverRides();
+}else{
+show("welcome");
+}
+
+$("headerText").innerText=profile.role+" Account";
+}
+
+// BOOK RIDE
+$("bookButton").onclick=async()=>{
+try{
+if(!currentUser||profile.role!=="Passenger"){
+throw new Error("Passenger login required.");
+}
+
+const pickup=$("pickup").value.trim();
+const drop=$("drop").value.trim();
+const date=$("rideDate").value;
+const time=$("rideTime").value;
+
+if(!pickup||!drop||!date||!time){
+throw new Error("Complete all ride details.");
+}
+
+if(pickup.toLowerCase()===drop.toLowerCase()){
+throw new Error("Pickup and drop must be different.");
+}
+
+if(new Date(date+"T"+time)<new Date()){
+throw new Error("Select a future ride date and time.");
+}
+
+$("bookButton").disabled=true;
+msg("bookingStatus","Creating ride request...");
+
+await addDoc(collection(db,"rides"),{
+passengerId:currentUser.uid,
+passengerName:profile.name,
+pickup,
+drop,
+rideDate:date,
+rideTime:time,
+status:"requested",
+driverId:null,
+createdAt:serverTimestamp()
+});
+
+msg("bookingStatus","Ride request created successfully!");
+
+$("pickup").value="";
+$("drop").value="";
+$("rideDate").value="";
+$("rideTime").value="";
+
+await loadPassengerRides();
+
+}catch(e){
+msg("bookingStatus",e.message);
+}finally{
+$("bookButton").disabled=false;
+}
+};
+
+// PASSENGER HISTORY
+async function loadPassengerRides(){
+try{
+const q=query(collection(db,"rides"),where("passengerId","==",currentUser.uid));
+const result=await getDocs(q);
+const box=$("passengerRides");
+box.innerHTML="";
+
+if(result.empty){
+box.innerText="No rides booked yet.";
+return;
+}
+
+result.forEach(s=>{
+const r=s.data();
+const div=document.createElement("div");
+div.className="ride";
+
+const title=document.createElement("strong");
+title.innerText=r.pickup+" → "+r.drop;
+
+const details=document.createElement("p");
+details.innerText="Date: "+r.rideDate+"\nTime: "+r.rideTime+"\nStatus: "+r.status;
+
+div.append(title,details);
+box.appendChild(div);
+});
+
+}catch(e){
+$("passengerRides").innerText=e.message;
+}
+}
+
+// DRIVER REQUESTS
+async function loadDriverRides(){
+try{
+const box=$("driverRides");
+box.innerHTML="";
+
+if(profile.driverVerificationStatus!=="approved"){
+box.innerText="Your driver account is waiting for Admin approval.";
+return;
+}
+
+const q=query(collection(db,"rides"),where("status","==","requested"));
+const result=await getDocs(q);
+
+if(result.empty){
+box.innerText="No ride requests available.";
+return;
+}
+
+result.forEach(s=>{
+const r=s.data();
+const div=document.createElement("div");
+div.className="ride";
+
+const title=document.createElement("strong");
+title.innerText=r.pickup+" → "+r.drop;
+
+const details=document.createElement("p");
+details.innerText="Passenger: "+r.passengerName+"\nDate: "+r.rideDate+"\nTime: "+r.rideTime;
+
+const btn=document.createElement("button");
+btn.innerText="Accept Ride";
+btn.onclick=()=>acceptRide(s.id,btn);
+
+div.append(title,details,btn);
+box.appendChild(div);
+});
+
+}catch(e){
+$("driverRides").innerText=e.message;
+}
+}
+
+// ACCEPT RIDE
+async function acceptRide(id,btn){
+try{
+if(profile.driverVerificationStatus!=="approved"){
+throw new Error("Driver approval required.");
+}
+
+btn.disabled=true;
+
+const rideRef=doc(db,"rides",id);
+const userRef=doc(db,"users",currentUser.uid);
+
+await runTransaction(db,async transaction=>{
+const rideSnap=await transaction.get(rideRef);
+const userSnap=await transaction.get(userRef);
+
+if(!rideSnap.exists())throw new Error("Ride not found.");
+
+if(!userSnap.exists()||userSnap.data().driverVerificationStatus!=="approved"){
+throw new Error("Driver not approved.");
+}
+
+if(rideSnap.data().status!=="requested"){
+throw new Error("Ride already accepted.");
+}
+
+transaction.update(rideRef,{
+status:"accepted",
+driverId:currentUser.uid
+});
+});
+
+alert("Ride accepted successfully!");
+await loadDriverRides();
+
+}catch(e){
+alert(e.message);
+btn.disabled=false;
+}
+}
+
+// REFRESH
+$("refreshDriver").onclick=loadDriverRides;
+$("refreshPassenger").onclick=loadPassengerRides;
+
+// LOGOUT
+async function logout(){
+clearRecaptcha();
+confirmation=null;
+await signOut(auth);
+currentUser=null;
+profile=null;
+show("welcome");
+$("headerText").innerText="Safe Ride ❤️";
+}
+
+$("passengerLogout").onclick=logout;
+$("driverLogout").onclick=logout;
+
+// RESTORE LOGIN
+onAuthStateChanged(auth,async user=>{
+if(!user)return;
+
+try{
+const snap=await getDoc(doc(db,"users",user.uid));
+
+if(snap.exists()){
+currentUser=user;
+profile=snap.data();
+openDashboard();
+}else{
+await signOut(auth);
+}
+
+}catch(e){
+console.error("Login restore error:",e);
+}
+});
+
+</script>
+
+</body>
+</html>
